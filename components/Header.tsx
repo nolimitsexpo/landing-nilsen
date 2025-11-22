@@ -1,14 +1,34 @@
+
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Phone } from 'lucide-react';
+
+// Extracted Logo Component for cleaner code
+const NilsenLogo = ({ color }: { color: string }) => (
+  <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+    <path 
+        d="M15 35 V85 H35 V55 C35 45 45 45 45 55 V85 H65 V45 C65 25 45 25 35 35 V35 Z" 
+        fill={color} 
+        className="transition-colors duration-300"
+    />
+    <rect 
+        x="70" y="45" width="20" height="40" 
+        fill={color}
+        className="transition-colors duration-300"
+    />
+    <circle 
+        cx="80" cy="25" r="10" 
+        fill={color}
+        className="transition-colors duration-300"
+    />
+  </svg>
+);
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -20,7 +40,6 @@ export const Header: React.FC = () => {
     { name: 'Témoignages', href: '#temoignages' },
   ];
 
-  // Brand color matching the provided logo (Deep Burgundy/Red)
   const brandColor = '#9F1239'; 
   const logoColor = isScrolled ? brandColor : '#FFFFFF';
   const textColor = isScrolled ? 'text-stone-800' : 'text-white';
@@ -37,35 +56,17 @@ export const Header: React.FC = () => {
       }`}
     >
       <div className="container mx-auto px-6 md:px-12 flex items-center justify-between">
-        {/* Logo */}
+        {/* Brand Logo */}
         <a href="#" className="flex items-center gap-3 z-50 group">
-            {/* SVG Logo approximating the 'ni' mark provided */}
             <div className="w-10 h-10 md:w-12 md:h-12 transition-transform duration-300 group-hover:scale-105">
-                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-                    <path 
-                        d="M15 35 V85 H35 V55 C35 45 45 45 45 55 V85 H65 V45 C65 25 45 25 35 35 V35 Z" 
-                        fill={logoColor} 
-                        className="transition-colors duration-300"
-                    />
-                    <rect 
-                        x="70" y="45" width="20" height="40" 
-                        fill={logoColor}
-                        className="transition-colors duration-300"
-                    />
-                    <circle 
-                        cx="80" cy="25" r="10" 
-                        fill={logoColor}
-                        className="transition-colors duration-300"
-                    />
-                </svg>
+                <NilsenLogo color={logoColor} />
             </div>
-            
             <span className={`font-serif font-bold text-2xl tracking-tight transition-colors duration-300 ${textColor}`}>
-            Nilsen
+                Nilsen
             </span>
         </a>
 
-        {/* Desktop Nav */}
+        {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <a
@@ -80,7 +81,7 @@ export const Header: React.FC = () => {
           ))}
         </nav>
 
-        {/* CTA Button */}
+        {/* Call to Action Button */}
         <div className="hidden md:block">
             <a href="#contact" className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${buttonBaseClass}`}>
                 <Phone size={16} />

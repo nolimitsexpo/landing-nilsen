@@ -1,9 +1,9 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Project, ProjectCategory } from '../types';
 import { ArrowRight, MoveHorizontal } from 'lucide-react';
 
-// --- Comparison Slider Sub-Component ---
+// --- Simplified Slider Component ---
 interface ComparisonSliderProps {
   beforeImage: string;
   afterImage: string;
@@ -11,100 +11,57 @@ interface ComparisonSliderProps {
 }
 
 const ComparisonSlider: React.FC<ComparisonSliderProps> = ({ beforeImage, afterImage, alt }) => {
-  const [sliderPosition, setSliderPosition] = useState(50);
-  const [isResizing, setIsResizing] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseDown = () => setIsResizing(true);
-  const handleMouseUp = () => setIsResizing(false);
-  
-  // Handle touch/mouse move for the slider
-  const handleMove = (clientX: number) => {
-    if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
-      const percentage = (x / rect.width) * 100;
-      setSliderPosition(percentage);
-    }
-  };
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    if (!isResizing) return;
-    handleMove(e.clientX);
-  };
-
-  const onTouchMove = (e: React.TouchEvent) => {
-    handleMove(e.touches[0].clientX);
-  };
-
-  // Native input range approach for better accessibility and smoother touch handling across devices
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSliderPosition(Number(e.target.value));
-  };
-
-  useEffect(() => {
-    document.addEventListener('mouseup', handleMouseUp);
-    return () => document.removeEventListener('mouseup', handleMouseUp);
-  }, []);
+  const [position, setPosition] = useState(50);
 
   return (
-    <div 
-      ref={containerRef}
-      className="relative w-full aspect-[4/3] overflow-hidden rounded-xl shadow-lg bg-stone-200 select-none group"
-    >
-      {/* Before Image (Background) */}
+    <div className="relative w-full aspect-[4/3] overflow-hidden rounded-xl shadow-lg bg-stone-200 group">
+      {/* 1. Before Image (Background) */}
       <img 
         src={beforeImage} 
         alt={`Avant ${alt}`} 
         className="absolute inset-0 w-full h-full object-cover"
-        draggable={false}
       />
-      
-      {/* Label Before */}
-      <div className="absolute top-4 left-4 bg-black/50 text-white text-xs font-bold px-2 py-1 rounded backdrop-blur-sm z-10 pointer-events-none">
+      <div className="absolute top-4 left-4 bg-black/50 text-white text-xs font-bold px-2 py-1 rounded backdrop-blur-sm z-10">
         AVANT
       </div>
 
-      {/* After Image (Foreground - Clipped) */}
+      {/* 2. After Image (Foreground - Clipped) */}
       <img 
         src={afterImage} 
         alt={`Après ${alt}`} 
         className="absolute inset-0 w-full h-full object-cover"
-        style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
-        draggable={false}
+        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       />
-
-      {/* Label After */}
-      <div className="absolute top-4 right-4 bg-nature/80 text-white text-xs font-bold px-2 py-1 rounded backdrop-blur-sm z-10 pointer-events-none">
+      <div className="absolute top-4 right-4 bg-nature/80 text-white text-xs font-bold px-2 py-1 rounded backdrop-blur-sm z-10">
         APRÈS
       </div>
 
-      {/* Slider Handle Line */}
+      {/* 3. The Slider Handle (Visual only) */}
       <div 
-        className="absolute inset-y-0 w-1 bg-white cursor-ew-resize z-20 shadow-[0_0_10px_rgba(0,0,0,0.5)]"
-        style={{ left: `${sliderPosition}%` }}
+        className="absolute inset-y-0 w-1 bg-white z-20 shadow-[0_0_10px_rgba(0,0,0,0.5)] pointer-events-none"
+        style={{ left: `${position}%` }}
       >
-        {/* Handle Button */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center text-wood-dark border-2 border-wood/20">
           <MoveHorizontal size={16} />
         </div>
       </div>
 
-      {/* Invisible Range Input for Interaction */}
+      {/* 4. The Interaction Layer (Native Range Input) */}
+      {/* This invisible input handles all touch/drag logic automatically */}
       <input
         type="range"
         min="0"
         max="100"
-        value={sliderPosition}
-        onChange={handleInputChange}
+        value={position}
+        onChange={(e) => setPosition(Number(e.target.value))}
         className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-30"
-        aria-label="Slider de comparaison avant après"
+        aria-label="Slider avant-après"
       />
     </div>
   );
 };
 
-// --- Main Gallery Component ---
+// --- Main Gallery Data & Component ---
 
 const projectsData: Project[] = [
   {
@@ -152,7 +109,7 @@ export const BeforeAfter: React.FC = () => {
     ? projectsData 
     : projectsData.filter(p => p.category === activeCategory);
 
-  const categories: { id: ProjectCategory; label: string }[] = [
+  const categories = [
     { id: 'all', label: 'Tous les projets' },
     { id: 'interior', label: 'Intérieur' },
     { id: 'exterior', label: 'Extérieur' },
@@ -166,19 +123,17 @@ export const BeforeAfter: React.FC = () => {
           <h2 className="text-sm font-bold tracking-widest text-wood uppercase mb-3">Galerie Interactive</h2>
           <h3 className="text-3xl md:text-4xl font-serif text-stone-900 mb-6">Nos Réalisations Avant / Après</h3>
           <p className="text-stone-500 max-w-2xl mb-8">
-            Découvrez comment nous transformons des espaces ordinaires en lieux de vie exceptionnels. 
             Glissez le curseur sur les images pour révéler la métamorphose.
           </p>
 
-          {/* Category Filter */}
           <div className="flex flex-wrap justify-center gap-2 md:gap-4">
             {categories.map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
+                onClick={() => setActiveCategory(cat.id as ProjectCategory)}
                 className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border ${
                   activeCategory === cat.id
-                    ? 'bg-stone-800 text-white border-stone-800 shadow-md'
+                    ? 'bg-stone-800 text-white border-stone-800'
                     : 'bg-white text-stone-500 border-stone-200 hover:border-wood hover:text-wood'
                 }`}
               >
@@ -188,7 +143,6 @@ export const BeforeAfter: React.FC = () => {
           </div>
         </div>
 
-        {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
           {filteredProjects.map((project) => (
             <div key={project.id} className="flex flex-col gap-4 animate-fade-in-up">
@@ -197,30 +151,24 @@ export const BeforeAfter: React.FC = () => {
                 afterImage={project.imageAfter} 
                 alt={project.title}
               />
-              <div className="space-y-2 px-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-wider text-wood uppercase">
+              <div className="px-1">
+                <span className="text-xs font-bold tracking-wider text-wood uppercase block mb-1">
                     {project.categoryLabel}
-                  </span>
-                </div>
+                </span>
                 <h4 className="text-2xl font-serif text-stone-800">{project.title}</h4>
-                <p className="text-stone-600 leading-relaxed text-sm">
-                  {project.description}
-                </p>
+                <p className="text-stone-600 text-sm mt-2">{project.description}</p>
               </div>
             </div>
           ))}
         </div>
 
         {filteredProjects.length === 0 && (
-          <div className="text-center py-20 text-stone-400">
-            Aucun projet trouvé dans cette catégorie pour le moment.
-          </div>
+          <p className="text-center py-20 text-stone-400">Aucun projet dans cette catégorie.</p>
         )}
 
         <div className="mt-16 text-center">
             <a href="#contact" className="inline-flex items-center gap-2 text-stone-800 font-medium hover:text-wood transition-colors border-b border-stone-800 hover:border-wood pb-0.5">
-                Démarrer votre projet de rénovation <ArrowRight size={18} />
+                Démarrer votre projet <ArrowRight size={18} />
             </a>
         </div>
       </div>
